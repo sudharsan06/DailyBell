@@ -3,4 +3,5 @@ export type RootStackParamList = {
   Settings: undefined;
   Timetable: undefined;
   EditActivity: { activityId?: string } | undefined;
+  WeeklySummary: undefined;
 };

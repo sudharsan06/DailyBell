@@ -106,6 +106,24 @@ export const HomeScreen = ({ navigation }: Props) => {
               {clock}
             </Text>
             <Pressable
+              testID="open-weekly-summary"
+              accessibilityRole="button"
+              accessibilityLabel="Open weekly summary"
+              onPress={() => navigation.navigate('WeeklySummary')}
+              hitSlop={10}
+              style={({ pressed }) => [
+                styles.iconBtn,
+                styles.iconBtnGap,
+                {
+                  backgroundColor: t.colors.surface,
+                  borderColor: t.colors.border,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Text style={styles.iconBtnText}>📅</Text>
+            </Pressable>
+            <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open settings"
               onPress={() => navigation.navigate('Settings')}
@@ -237,6 +255,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
   },
+  iconBtnGap: { marginRight: 8 },
   iconBtnText: { fontSize: 18 },
   gap: { height: 12 },
   bannerWrap: { marginTop: 12 },

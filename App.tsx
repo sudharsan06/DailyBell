@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlarmModal } from './src/components/AlarmModal';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { useAlarmSync } from './src/hooks/useAlarmSync';
+import { useHistoryRecorder } from './src/hooks/useHistoryRecorder';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { registerForegroundHandler } from './src/services/alarmController';
 import { initAds } from './src/services/adsService';
@@ -22,6 +23,7 @@ import { ThemeProvider } from './src/theme/ThemeContext';
 
 const AlarmEngine = () => {
   useAlarmSync();
+  useHistoryRecorder();
   const hydrated = useSettingsStore(s => s.hydrated);
   const bellSound = useSettingsStore(s => s.bellSound);
   const accent = useSettingsStore(s => s.accent);

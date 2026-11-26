@@ -9,6 +9,7 @@ import { EditActivityScreen } from '../screens/EditActivityScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { TimetableScreen } from '../screens/TimetableScreen';
+import { WeeklySummaryScreen } from '../screens/WeeklySummaryScreen';
 import { useTheme } from '../theme/ThemeContext';
 import { RootStackParamList } from './types';
 
@@ -56,6 +57,11 @@ export const AppNavigator = () => {
           name="EditActivity"
           component={EditActivityScreen}
           options={{ presentation: 'modal', title: 'Activity' }}
+        />
+        <Stack.Screen
+          name="WeeklySummary"
+          component={WeeklySummaryScreen}
+          options={{ title: 'Weekly summary' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

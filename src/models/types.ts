@@ -73,3 +73,20 @@ export interface ActiveAlarm {
   event: BellEvent;
   firedAt: number;
 }
+
+/** Zero-padded local calendar date, `YYYY-MM-DD` (sorts correctly as text). */
+export type DateKey = string;
+
+/** Saved daily history: one day record (that date's activities) per date. */
+export type HistoryRecords = Record<DateKey, Activity[]>;
+
+/** Derived (never stored) summary of one date for the Weekly Summary screen. */
+export interface DaySummary {
+  dateKey: DateKey;
+  /** False when the app has no day record for this date. */
+  hasData: boolean;
+  done: number;
+  total: number;
+  /** Activities in start-time order, each with its done state. */
+  items: { activity: Activity; done: boolean }[];
+}
