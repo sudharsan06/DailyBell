@@ -113,6 +113,36 @@ Release build:
 cd android && ./gradlew assembleRelease
 ```
 
+### Play Store release (.aab)
+
+Google Play needs an Android App Bundle (`.aab`) signed with your own **upload key**.
+Without `android/keystore.properties`, release builds use the debug key and `bundleRelease`
+refuses to run.
+
+1. Create the upload keystore once, from the `android/` folder. It asks you for a password
+   and your name/organisation:
+
+   ```bash
+   keytool -genkeypair -v -storetype PKCS12 -keystore dailybell-upload.jks -alias dailybell-upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Copy `android/keystore.properties.example` to `android/keystore.properties` and fill in
+   the password(s) you chose. Both the `.jks` file and `keystore.properties` are gitignored.
+3. **Back up** the `.jks` file and its password somewhere safe outside the project. With Play
+   App Signing, Google can reset a lost upload key, but only after a support request.
+4. Bump `versionCode` (and `versionName` if needed) in `android/app/build.gradle` for every
+   upload. Play rejects a `versionCode` it has already seen.
+5. Build the bundle:
+
+   ```bash
+   npm run android:bundle
+   ```
+
+   Output: `android/app/build/outputs/bundle/release/app-release.aab`. Upload it in Play
+   Console and opt in to **Play App Signing**.
+
+To try the release-signed app on a device first: `npm run android:release`.
+
 ### Tests, types and lint
 
 ```bash

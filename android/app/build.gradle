@@ -75,6 +75,42 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * Release (upload) signing for Google Play.
+ *
+ * The keystore details live in android/keystore.properties, which is
+ * gitignored and never committed. Copy keystore.properties.example to
+ * keystore.properties and fill it in. See README "Play Store release".
+ *
+ * Without that file, release builds fall back to the debug key so local
+ * `assembleRelease` testing still works, but `bundleRelease` (the .aab
+ * you upload to Play) fails on purpose so a debug-signed bundle can never
+ * be produced by accident.
+ */
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+def hasReleaseKeystore = false
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+    def required = ["storeFile", "storePassword", "keyAlias", "keyPassword"]
+    def missing = required.findAll { !keystoreProperties.getProperty(it)?.trim() }
+    if (!missing.isEmpty()) {
+        throw new GradleException("android/keystore.properties is missing: ${missing.join(', ')}")
+    }
+    def storeFilePath = rootProject.file(keystoreProperties.getProperty("storeFile").trim())
+    if (!storeFilePath.exists()) {
+        throw new GradleException("Upload keystore not found at ${storeFilePath} (storeFile in android/keystore.properties)")
+    }
+    hasReleaseKeystore = true
+}
+
+def requestedTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+if (!hasReleaseKeystore && requestedTasks.any { it.contains("bundlerelease") }) {
+    throw new GradleException(
+        "bundleRelease needs an upload key. Create android/keystore.properties " +
+        "(copy keystore.properties.example) before building the Play Store .aab.")
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -95,15 +131,26 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (hasReleaseKeystore) {
+            release {
+                storeFile rootProject.file(keystoreProperties.getProperty("storeFile").trim())
+                storePassword keystoreProperties.getProperty("storePassword")
+                keyAlias keystoreProperties.getProperty("keyAlias").trim()
+                keyPassword keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("[DailyBell] android/keystore.properties not found: release build is signed with the DEBUG key (local testing only, not uploadable to Play).")
+                signingConfig signingConfigs.debug
+            }
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
